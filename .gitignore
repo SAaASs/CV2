@@ -1,0 +1,13 @@
+# Игнорировать всё в корне репо
+*
+
+# Но оставить сам .gitignore
+!.gitignore
+
+# Разрешить нужные файлы
+!app.py
+!runner.py
+
+# Разрешить папку templates и всё внутри
+!templates/
+!templates/**

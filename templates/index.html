@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>YOLOE Web</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight">YOLOE Tracking</h1>
+        <p class="text-slate-400 mt-1">Upload/URL → трекинг → видео + live логи + экспорт</p>
+      </div>
+      <div class="text-xs text-slate-500">
+        <div class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800">
+          Для просмотра в браузере лучше mp4 (авто через ffmpeg)
+        </div>
+      </div>
+    </div>
+
+    <form action="/run" method="post" enctype="multipart/form-data"
+          class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Параметры</h2>
+
+        <div>
+          <label class="text-sm text-slate-300">Prompt</label>
+          <input name="prompt" required
+            placeholder='person,bus или red cup'
+            class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-xs text-slate-500 mt-1">Можно через запятую: <code>person,bus</code></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm text-slate-300">Model</label>
+            <select name="model"
+              class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3">
+              <option value="yoloe-11s-seg.pt">yoloe-11s-seg.pt</option>
+              <option value="yoloe-11m-seg.pt">yoloe-11m-seg.pt</option>
+              <option value="yoloe-11l-seg.pt">yoloe-11l-seg.pt</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-sm text-slate-300">Tracker</label>
+            <select name="tracker"
+              class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3">
+              <option value="botsort.yaml">botsort.yaml</option>
+              <option value="bytetrack.yaml">bytetrack.yaml</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-sm text-slate-300">conf</label>
+            <input name="conf" type="number" step="0.01" value="0.25"
+              class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">iou</label>
+            <input name="iou" type="number" step="0.01" value="0.50"
+              class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">imgsz</label>
+            <input name="imgsz" type="number" value="640"
+              class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+          <div class="text-sm font-semibold">Экспорт</div>
+
+          <label class="mt-3 flex items-center gap-3 text-sm text-slate-200">
+            <input type="checkbox" name="export_jsonl" checked
+              class="size-4 accent-indigo-500">
+            <span>Экспортировать <code>tracks.jsonl</code> (box + conf + track_id)</span>
+          </label>
+
+          <label class="mt-2 flex items-center gap-3 text-sm text-slate-200">
+            <input type="checkbox" name="include_masks"
+              class="size-4 accent-indigo-500">
+            <span>Добавить маски в JSONL (очень тяжёлые файлы)</span>
+          </label>
+
+          <label class="mt-2 flex items-center gap-3 text-sm text-slate-200">
+            <input type="checkbox" name="save_txt"
+              class="size-4 accent-indigo-500">
+            <span>Сохранять YOLO TXT (+conf) → <code>labels.zip</code></span>
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 transition px-4 py-3 font-semibold">
+          Запустить
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Видео</h2>
+
+        <div>
+          <label class="text-sm text-slate-300">Upload</label>
+          <input type="file" name="video_file" accept="video/*"
+            class="mt-2 block w-full text-sm text-slate-300 file:mr-4 file:rounded-xl file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-slate-100 hover:file:bg-slate-700" />
+        </div>
+
+        <div class="text-center text-slate-500">— или —</div>
+
+        <div>
+          <label class="text-sm text-slate-300">URL</label>
+          <input name="video_url" placeholder="https://..."
+            class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="text-xs text-slate-500">
+          Результат будет в <code>runs/web/&lt;job_id&gt;</code>. Если выход не mp4 — при наличии ffmpeg конвертнётся в mp4 автоматически.
+        </div>
+      </div>
+
+    </form>
+  </div>
+</body>
+</html>
